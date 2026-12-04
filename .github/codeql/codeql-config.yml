@@ -1,0 +1,8 @@
+name: Amperly CodeQL config
+
+query-filters:
+  # Intentional: Renault's servers run on third-party infrastructure (SAP Gigya, AWS)
+  # whose certificates rotate without notice, so pinning would break the app.
+  # Mitigated by the HTTPS host allow-list and system-only trust (see SECURITY.md).
+  - exclude:
+      id: java/android/missing-certificate-pinning
