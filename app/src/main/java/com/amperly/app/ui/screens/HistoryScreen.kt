@@ -58,13 +58,11 @@ fun HistoryScreen(vm: MainViewModel) {
             list.isEmpty() -> Hint("No charges recorded in this period.")
             else -> {
                 val energy = list.sumOf { it.chargeEnergyRecovered ?: 0.0 }
-                val added = list.sumOf { s -> ((s.chargeEndBatteryLevel ?: 0) - (s.chargeStartBatteryLevel ?: 0)).coerceAtLeast(0) }
                 Card {
                     Label("Summary")
                     Row(Modifier.fillMaxWidth()) {
                         Stat("Charges", list.size.toString(), Modifier.weight(1f))
                         Stat("Energy", "%.0f kWh".format(Locale.getDefault(), energy), Modifier.weight(1f))
-                        Stat("Added", "$added%", Modifier.weight(1f))
                     }
                 }
                 list.forEach { ChargeRow(it) }

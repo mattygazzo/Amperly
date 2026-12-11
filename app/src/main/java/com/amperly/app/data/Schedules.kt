@@ -26,15 +26,6 @@ data class ChargeProgram(
     val end: LocalTime get() = start.plusMinutes(durationMin.toLong())
 }
 
-/** A weekly pre-conditioning program in local time ("ready at"). */
-data class HvacProgram(
-    val id: Int,
-    val activated: Boolean = false,
-    val days: Set<DayOfWeek> = emptySet(),
-    val readyAt: LocalTime = LocalTime.of(7, 30),
-    val mixed: Boolean = false,
-)
-
 /**
  * Kamereon stores schedule times in UTC ("T22:30Z") per weekday. A local time near midnight
  * can fall on the previous/next weekday in UTC, so the day is shifted together with the time.
@@ -80,18 +71,6 @@ object Schedules {
         )
     }
 
-    fun hvacFromApi(p: ApiProgram, zone: ZoneId = ZoneId.systemDefault()): HvacProgram {
-        val local = daySpecs(p).mapNotNull { (d, spec) ->
-            val t = parseApiTime(spec.readyAtTime) ?: return@mapNotNull null
-            convert(d, t, ZoneOffset.UTC, zone)
-        }.toMap()
-        val first = local.entries.minByOrNull { it.key.ordinal }?.value
-        return HvacProgram(
-            id = p.id, activated = p.activated, days = local.keys,
-            readyAt = first ?: LocalTime.of(7, 30), mixed = local.values.toSet().size > 1,
-        )
-    }
-
     fun chargeToJson(programs: List<ChargeProgram>, zone: ZoneId = ZoneId.systemDefault()): JsonObject = buildJsonObject {
         put("data", buildJsonObject {
             put("type", "ChargeSchedule")
@@ -108,28 +87,6 @@ object Schedules {
                                 else put(API_DAYS[d.ordinal], buildJsonObject {
                                     put("startTime", apiTime(t)); put("duration", p.durationMin)
                                 })
-                            }
-                        })
-                    }
-                })
-            })
-        })
-    }
-
-    fun hvacToJson(programs: List<HvacProgram>, zone: ZoneId = ZoneId.systemDefault()): JsonObject = buildJsonObject {
-        put("data", buildJsonObject {
-            put("type", "HvacSchedule")
-            put("attributes", buildJsonObject {
-                put("schedules", buildJsonArray {
-                    programs.forEach { p ->
-                        val utc = p.days.associate { d -> convert(d, p.readyAt, zone, ZoneOffset.UTC) }
-                        add(buildJsonObject {
-                            put("id", p.id)
-                            put("activated", p.activated)
-                            DayOfWeek.entries.forEach { d ->
-                                val t = utc[d]
-                                if (t == null) put(API_DAYS[d.ordinal], JsonNull)
-                                else put(API_DAYS[d.ordinal], buildJsonObject { put("readyAtTime", apiTime(t)) })
                             }
                         })
                     }

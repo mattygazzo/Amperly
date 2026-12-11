@@ -9,7 +9,7 @@ Designed and built with [Claude Code](https://claude.com/claude-code).
 ![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.0-7F52FF?logo=kotlin&logoColor=white)
 ![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white)
-![Version](https://img.shields.io/badge/version-1.2-3DDC97)
+![Version](https://img.shields.io/badge/version-1.3-3DDC97)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 ![Tested target](https://img.shields.io/badge/target-Megane%20E--Tech-FFCC33)
 <br/>
@@ -63,12 +63,10 @@ Developed against the **Renault Megane E-Tech**; other Renault EVs work with mod
 
 ### Climate
 - Start and stop pre-conditioning at a chosen temperature (16–26 °C)
-- Start at a set time (once)
-- Up to **5 weekly climate programs**
 
 ### History
 - Charge sessions over the last 30 days, 90 days or year: start/end level, energy, duration, power
-- Totals for the period
+- Totals for the period: number of charges and energy
 
 ### Widget and notifications
 - Home-screen widget: level, range, progress bar, charging status, charge limit, outside temperature, refresh button

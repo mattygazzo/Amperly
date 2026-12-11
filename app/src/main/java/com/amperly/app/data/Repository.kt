@@ -286,30 +286,16 @@ class Repository(context: Context) {
         ApiProgram(1, true, monday = DaySpec("T22:00Z", 420), tuesday = DaySpec("T22:00Z", 420), wednesday = DaySpec("T22:00Z", 420),
             thursday = DaySpec("T22:00Z", 420), friday = DaySpec("T22:00Z", 420)),
     ))
-    private var demoHvac: ApiScheduleSettings = ApiScheduleSettings("scheduled", listOf(
-        ApiProgram(1, true, monday = DaySpec(readyAtTime = "T06:30Z"), wednesday = DaySpec(readyAtTime = "T06:30Z"), friday = DaySpec(readyAtTime = "T06:30Z")),
-    ))
 
     suspend fun chargeSettings(): ApiScheduleSettings {
         if (s.demo) { delay(400); return demoCharge }
         return get("/kca/car-adapter/v1/cars/{vin}/charging-settings").decode()
     }
 
-    suspend fun hvacSettings(): ApiScheduleSettings {
-        if (s.demo) { delay(400); return demoHvac }
-        return get("/kca/car-adapter/v1/cars/{vin}/hvac-settings").decode()
-    }
-
     suspend fun saveChargeSchedules(programs: List<ChargeProgram>) {
         val body = Schedules.chargeToJson(programs)
         if (s.demo) { delay(800); demoCharge = Store.JSON.decodeFromJsonElement(body.attributes()); return }
         post(caps.chargeScheduleSetPath, body)
-    }
-
-    suspend fun saveHvacSchedules(programs: List<HvacProgram>) {
-        val body = Schedules.hvacToJson(programs)
-        if (s.demo) { delay(800); demoHvac = Store.JSON.decodeFromJsonElement(body.attributes()); return }
-        post("/kca/car-adapter/v2/cars/{vin}/actions/hvac-schedule", body)
     }
 
     /** "always_charging" or "schedule_mode". */

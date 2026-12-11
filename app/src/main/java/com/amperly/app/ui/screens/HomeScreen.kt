@@ -92,8 +92,9 @@ fun HomeScreen(vm: MainViewModel, openSettings: () -> Unit) {
                     }
                 }
                 Row(Modifier.fillMaxWidth()) {
-                    Stat("Energy", Fmt.kwh(b?.batteryAvailableEnergy?.takeIf { it > 0 }), Modifier.weight(1f))
-                    Stat("Battery temp", b?.batteryTemperature?.let { "%.0f °C".format(it) } ?: "--", Modifier.weight(1f))
+                    // not every model reports these (the Megane E-Tech doesn't): show them only when present
+                    b?.batteryAvailableEnergy?.takeIf { it > 0 }?.let { Stat("Energy", Fmt.kwh(it), Modifier.weight(1f)) }
+                    b?.batteryTemperature?.let { Stat("Battery temp", "%.0f °C".format(it), Modifier.weight(1f)) }
                     Stat("Charge limit", snap?.soc?.socTarget?.let { "$it%" } ?: "--", Modifier.weight(1f))
                 }
                 val carTime = Fmt.ago(b?.timestamp)
